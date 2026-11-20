@@ -472,9 +472,17 @@ function update() {
 
   // 判定是否超過 10 埠控制器需求
   const isOver10Ports = !matchedPort || matchedPort > 10;
+  const isCOB = state.series === 'indoor_cob';
 
   if (isOver10Ports) {
-    recommendedCtrl = '請再向採購確認';
+    if (isCOB) {
+      recommendedCtrl = '請再向採購確認';
+    } else {
+      // GOB 選項 B：明確顯示實際需求埠數與建議控制盒規格
+      recommendedCtrl = matchedPort 
+        ? `需 ${practicalCables} 埠 (建議${matchedPort}埠控制盒)` 
+        : `需 ${practicalCables} 埠 (需多台控制盒)`;
+    }
   } else {
     recommendedCtrl = `${matchedPort} 埠控制盒`;
   }
@@ -483,7 +491,6 @@ function update() {
   const amp = (totalPower_W / state.volt).toFixed(1);
 
   // 報價計算邏輯：僅 COB 系列超過 10 埠時遮蔽報價洽詢採購，GOB 仍正常顯示價格
-  const isCOB = state.series === 'indoor_cob';
   const shouldMaskPrice = isOver10Ports && isCOB;
 
   let priceStr = "專案洽詢", unitPrice = "N/A";
