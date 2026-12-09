@@ -467,44 +467,22 @@ function update() {
   const theoryCables = Math.ceil(totalPixels / 650000);
   const practicalCables = Math.ceil(theoryCables * 1.2);
   const ports = [4, 6, 8, 16];
-  let recommendedCtrl = '';
   const matchedPort = ports.find(p => p >= practicalCables);
 
-  // 判定是否超過 10 埠控制器需求
-  const isOver10Ports = !matchedPort || matchedPort > 10;
-  const isCOB = state.series === 'indoor_cob';
-
-  if (isOver10Ports) {
-    if (isCOB) {
-      recommendedCtrl = '請再向採購確認';
-    } else {
-      // GOB 選項 B：明確顯示實際需求埠數與建議控制盒規格
-      recommendedCtrl = matchedPort 
-        ? `需 ${practicalCables} 埠 (建議${matchedPort}埠控制盒)` 
-        : `需 ${practicalCables} 埠 (需多台控制盒)`;
-    }
-  } else {
-    recommendedCtrl = `${matchedPort} 埠控制盒`;
-  }
+  // 統一顯示實際建議控制盒規格，不再顯示「請再向採購確認」
+  const recommendedCtrl = matchedPort 
+    ? (matchedPort > 10 ? `需 ${practicalCables} 埠 (建議${matchedPort}埠控制盒)` : `${matchedPort} 埠控制盒`)
+    : `需 ${practicalCables} 埠 (需多台控制盒)`;
 
   const totalPower_W = Math.round(actW * actH * s.max);
   const amp = (totalPower_W / state.volt).toFixed(1);
 
-  // 報價計算邏輯：僅 COB 系列超過 10 埠時遮蔽報價洽詢採購，GOB 仍正常顯示價格
-  const shouldMaskPrice = isOver10Ports && isCOB;
-
+  // 報價計算邏輯：依副總指示，全面開放顯示單價與總價，不再遮蔽
   let priceStr = "專案洽詢", unitPrice = "N/A";
   if (m.price && m.price[state.priceType]) {
     const r = m.price[state.priceType];
-    const normalUnitPrice = r[0] === r[1] ? `${r[0]}元` : `${r[0]}~${r[1]}元`;
-
-    if (shouldMaskPrice) {
-      unitPrice = '專案評估 (請洽採購)';
-      priceStr = '請洽採購確認';
-    } else {
-      unitPrice = normalUnitPrice;
-      priceStr = r[0] === r[1] ? `${(totalMods * r[0] / 10000).toFixed(1)}萬` : `${(totalMods * r[0] / 10000).toFixed(1)}~${(totalMods * r[1] / 10000).toFixed(1)}萬`;
-    }
+    unitPrice = r[0] === r[1] ? `${r[0]}元` : `${r[0]}~${r[1]}元`;
+    priceStr = r[0] === r[1] ? `${(totalMods * r[0] / 10000).toFixed(1)}萬` : `${(totalMods * r[0] / 10000).toFixed(1)}~${(totalMods * r[1] / 10000).toFixed(1)}萬`;
   }
 
   updateText('res-modules', `${nW}×${nH}`);
